@@ -14,6 +14,7 @@ import { parsePrefixTrpgShorthand } from "../components/trpg/prefixSyntax.js";
 import { getTrpgFormatter, getTrpgColor } from "../components/trpg/formatter.js";
 import { publishRecruit, displayNameOf, visibilityChannelIdOf } from "../components/recruit/index.js";
 import { parseRecruitPrefix } from "../components/recruit/prefixSyntax.js";
+import { resolveUserTimezone } from "../utils/timezone.js";
 
 // a! = 申請 / r! = 申請取り消し / d! = ダイス / b! = 募集
 const PREFIXES = ["a!", "r!", "d!", "b!"];
@@ -168,7 +169,9 @@ export default {
     // ---- b! 募集 ----
     // 構文: b!<タイトル> [@人数] [30分|2時間|~12/24 21:00] [スレなし]（2行目以降は詳細）
     if (matched.prefix === "b!") {
-      const parsed = parseRecruitPrefix(matched.body);
+      // 締切日時は本人の /timezone の設定（未設定なら日本時間）で読む
+      const timeZone = await resolveUserTimezone(message.author.id);
+      const parsed = parseRecruitPrefix(matched.body, Date.now(), timeZone);
       if (!parsed.ok) {
         await message
           .reply(t(lang, `commands.recruit.${parsed.error}`, parsed.vars))

@@ -85,7 +85,7 @@
         "title": "Recruitment title",
         "capacity": "Number of participants (1-50, unlimited if omitted)",
         "duration": "Minutes until the deadline (1-10080, none if omitted)",
-        "deadline": "Deadline date and time in JST, e.g. 12/24 21:00 (use instead of duration)",
+        "deadline": "Deadline date and time, e.g. 12/24 21:00 (your /timezone, default JST; UTC+1 also works)",
         "description": "Details such as date, time and requirements",
         "mention": "Role to notify when posting",
         "thread": "Create a thread or forum post for this recruitment (default: on)"
@@ -121,13 +121,13 @@
       "notice_host": "Host: {host}",
       "notice_members": "Members: {members}",
       "notice_no_members": "No one joined.",
-      "prefix_usage": "Usage: `b!<title> [@count] [deadline] [nothread]`\nSet the deadline as a length like `30m` or `2h`, or as a date and time in JST with `~` like `~12/24 21:00` or `~21:00` (`until 12/24 21:00` also works). Add `nothread` to skip creating a thread. Lines after the first become the details.\nExample: `b!Board games @3 60m` / `b!Year-end party @5 ~12/20 21:00`",
+      "prefix_usage": "Usage: `b!<title> [@count] [deadline] [nothread]`\nSet the deadline as a length like `30m` or `2h`, or as a date and time with `~` like `~12/24 21:00` or `~21:00` (`until 12/24 21:00` also works). Dates use your `/timezone` (default JST); you can also add an offset like `~12/24 21:00 UTC+1`. Add `nothread` to skip creating a thread. Lines after the first become the details.\nExample: `b!Board games @3 60m` / `b!Year-end party @5 ~12/20 21:00`",
       "error_title_length": "The title must be {max} characters or fewer.",
       "error_description_length": "The details must be {max} characters or fewer.",
       "error_capacity_range": "The count must be between {min} and {max}.",
       "error_duration_range": "The deadline must be between {min} and {max} minutes (up to 7 days).",
-      "error_deadline_invalid": "Could not read the deadline \"{text}\". Use a date and time in JST such as `12/24 21:00` or `2026/12/24 21:30`.",
-      "error_deadline_range": "The deadline must be in the future and within {days} days (JST).",
+      "error_deadline_invalid": "Could not read the deadline \"{text}\". Use a date and time such as `12/24 21:00` or `2026/12/24 21:30` (add an offset like `12/24 21:00 UTC+1` if needed).",
+      "error_deadline_range": "The deadline must be in the future and within {days} days.",
       "error_deadline_both": "Specify either `duration` or `deadline`, not both.",
       "field_thread": "Thread",
       "field_forum": "Forum post",
@@ -402,6 +402,17 @@
       "options": {
         "language": "Select language"
       }
+    },
+    "timezone": {
+      "description": "Set your time zone for recruitment deadlines (omit to show the current one)",
+      "options": {
+        "zone": "Time zone such as Europe/London or UTC+1. \"default\" resets to JST (Asia/Tokyo)"
+      },
+      "show": "Your time zone is **{zone}** ({offset}).",
+      "show_default": "You have not set a time zone, so deadlines are read in the default **{zone}** ({offset}).",
+      "set": "Time zone set to **{zone}** (currently {offset}). Recruitment deadlines will be read in this time zone.",
+      "reset": "Time zone reset to the default **{zone}** ({offset}).",
+      "invalid": "Could not read the time zone. Use a name such as `Asia/Tokyo`, `Europe/London` or `America/New_York`, or an offset such as `UTC+9` or `UTC-5` (abbreviations like `EST` are not supported)."
     },
     "language": {
       "description": "Set your personal Bot language",

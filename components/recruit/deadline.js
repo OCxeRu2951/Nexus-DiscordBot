@@ -1,13 +1,14 @@
 /**
  * Recruit Deadline Date-Time Parser
  * ------------------------------------------------------------
- * 責務: 締切日時の文字列（日本時間）を UNIX ミリ秒へ変換するだけ。Discord/DBには依存しない。
+ * 責務: 締切日時の文字列を UNIX ミリ秒へ変換するだけ。Discord/DBには依存しない。
  *       範囲（未来か・最大日数以内か）の判定は呼び出し側（prefixSyntax.js）で行う。
  *
  * 受け付ける形（NFKC正規化・小文字化した後の文字列）:
  *   日付: "2026/12/24" "2026-12-24" "12/24" "2026年12月24日" "12月24日" "24日"
  *   時刻: "21:00" "21時" "21時30分" "21時半"
  *   日付と時刻は空白1つで区切るか、「日」の直後に続けて書く（"12/24 21:00" / "12月24日21時"）。
+ *   最後に空白を空けて時差を書くと、そのタイムゾーンで読む（"12/24 21:00 UTC+1" / "21:00 GMT-5" / "21:00 +09:00"）。
  *
  * 省略時の補い方（いずれも「これから来る直近の日時」になるようにする）:
  *   - 時刻を省略 → その日の 23:59
@@ -15,11 +16,12 @@
  *   - 年を省略   → 今年。過ぎていれば（またはその年に無い日付なら）来年
  *   - 年月を省略 → 今月。過ぎていれば（またはその月に無い日付なら）来月
  *
- * 日本時間（UTC+9、夏時間なし）で解釈する。Bot の他の日時表示も Asia/Tokyo に揃えている。
+ * 時差を書かなければ、呼び出し側が渡すタイムゾーン（ユーザーの /timezone の設定、未設定なら日本時間）で読む。
  */
 
-const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const DAY_MS        = 24 * 60 * 60 * 1000;
+import { DEFAULT_TIMEZONE, parseInlineOffset, zonedDate, zonedToMs } from "../../aspects/timezone.js";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const DATE_PATTERNS = [
   { re: /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/,      keys: ["year", "month", "day"] },
@@ -79,43 +81,45 @@ function splitDateTime(s) {
   return null;
 }
 
-/** 日本時間の年月日 */
-function jstDate(ms) {
-  const d = new Date(ms + JST_OFFSET_MS);
-  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
-}
-
-/** 日本時間の日時 → UNIXミリ秒。存在しない日付（2/30 など）は null */
-function jstToMs(year, month, day, hour, minute) {
-  const utc = Date.UTC(year, month - 1, day, hour, minute);
-  const back = new Date(utc);
-  if (
-    back.getUTCFullYear() !== year ||
-    back.getUTCMonth() !== month - 1 ||
-    back.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return utc - JST_OFFSET_MS;
+/** 存在する日付か（2/30 などを弾く） */
+function isValidDate(year, month, day) {
+  const d = new Date(Date.UTC(year, month - 1, day));
+  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
 }
 
 /**
  * @param {string} text NFKC正規化・小文字化済みの日時文字列
  * @param {number} now  基準時刻（UNIXミリ秒）
+ * @param {string} [timeZone] 時差が書かれていないときのタイムゾーン（aspects/timezone.js の形）
  * @returns {{ status: "none" } | { status: "invalid" } | { status: "ok", endAt: number }}
  *   none    = 日時の形をしていない（呼び出し側でタイトルとして扱える）
- *   invalid = 日時の形だが存在しない値（13月・25時・2/30 など）
+ *   invalid = 日時の形だが存在しない値（13月・25時・2/30・UTC+15 など）
  *   ok      = 解釈できた。過去や遠すぎる日時のこともあるので範囲は呼び出し側で確認する
  */
-export function parseDeadlineDateTime(text, now) {
-  const parsed = splitDateTime(text);
+export function parseDeadlineDateTime(text, now, timeZone = DEFAULT_TIMEZONE) {
+  // 最後の語が時差なら、それを外して残りを日時として読む
+  let body = text;
+  let zone = timeZone;
+  let offsetInvalid = false;
+  const lastSpace = text.lastIndexOf(" ");
+  if (lastSpace > 0) {
+    const offset = parseInlineOffset(text.slice(lastSpace + 1));
+    if (offset.status !== "none") {
+      body = text.slice(0, lastSpace);
+      if (offset.status === "ok") zone = offset.timeZone;
+      else offsetInvalid = true;
+    }
+  }
+
+  const parsed = splitDateTime(body);
   if (!parsed) return { status: "none" };
+  if (offsetInvalid) return { status: "invalid" };
 
   const { date, time } = parsed;
   const { hour, minute } = time ?? { hour: 23, minute: 59 };
   if (hour > 23 || minute > 59) return { status: "invalid" };
 
-  const today = jstDate(now);
+  const today = zonedDate(zone, now);
   let candidates;
 
   if (date?.year != null) {
@@ -132,7 +136,7 @@ export function parseDeadlineDateTime(text, now) {
       [...next, date.day],
     ];
   } else {
-    const tomorrow = jstDate(now + DAY_MS);
+    const tomorrow = zonedDate(zone, now + DAY_MS);
     candidates = [
       [today.year, today.month, today.day],
       [tomorrow.year, tomorrow.month, tomorrow.day],
@@ -141,8 +145,8 @@ export function parseDeadlineDateTime(text, now) {
 
   let last = null;
   for (const [y, mo, d] of candidates) {
-    const ms = jstToMs(y, mo, d, hour, minute);
-    if (ms == null) continue;
+    if (!isValidDate(y, mo, d)) continue;
+    const ms = zonedToMs(zone, y, mo, d, hour, minute);
     if (ms > now) return { status: "ok", endAt: ms };
     last = ms;
   }

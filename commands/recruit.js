@@ -7,6 +7,7 @@ import {
 import { t } from "../utils/i18n.js";
 import { publishRecruit, displayNameOf, visibilityChannelIdOf } from "../components/recruit/index.js";
 import { RECRUIT_LIMITS as L, parseDeadlineOption } from "../components/recruit/prefixSyntax.js";
+import { resolveUserTimezone } from "../utils/timezone.js";
 
 const DEADLINE_TEXT_MAX = 40;
 
@@ -41,7 +42,7 @@ export default {
     .addStringOption((opt) =>
       opt
         .setName("deadline")
-        .setDescription("Deadline date and time in JST, e.g. 12/24 21:00 (use instead of duration)")
+        .setDescription("Deadline date and time, e.g. 12/24 21:00 (your /timezone, default JST; UTC+1 also works)")
         .setRequired(false)
         .setMaxLength(DEADLINE_TEXT_MAX),
     )
@@ -75,7 +76,7 @@ export default {
     const thread      = interaction.options.getBoolean("thread") ?? true;
 
     // ---- 締切 ----
-    // duration（分）か deadline（日時、日本時間）のどちらか一方
+    // duration（分）か deadline（日時。/timezone の設定、未設定なら日本時間で読む）のどちらか一方
     if (duration && deadlineText) {
       return interaction.reply({
         content: t(lang, "commands.recruit.error_deadline_both"),
@@ -85,7 +86,8 @@ export default {
 
     let endAt = duration ? Date.now() + duration * 60 * 1000 : null;
     if (deadlineText) {
-      const parsed = parseDeadlineOption(deadlineText);
+      const timeZone = await resolveUserTimezone(interaction.user.id);
+      const parsed = parseDeadlineOption(deadlineText, Date.now(), timeZone);
       if (!parsed.ok) {
         return interaction.reply({
           content: t(lang, `commands.recruit.${parsed.error}`, parsed.vars),

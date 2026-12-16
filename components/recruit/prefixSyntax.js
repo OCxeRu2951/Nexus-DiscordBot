@@ -10,8 +10,9 @@
  *   - @人数 : "@3" / "＠３" / "@3人"                       → capacity
  *   - 締切（どちらか。後に書いた方が有効）:
  *       締切までの時間: "30m" / "30min" / "30分" / "2h" / "2時間"
- *       締切日時（日本時間）: 日時の前に "~" を付ける（全角の「～」「〜」、英語の "until" も可）
+ *       締切日時: 日時の前に "~" を付ける（全角の「～」「〜」、英語の "until" も可）
  *         "~12/24 21:00" / "~21:00" / "~12/24" / "~12月24日21時" / "until 12/24 21:00"
+ *         ユーザーの /timezone の設定（未設定なら日本時間）で読む。"~12/24 21:00 UTC+1" のように時差も書ける
  *         "~" は日時に続けて書く。"9時 ~ 21時" のような範囲の書き方と区別するため、単独の "~" は印にしない
  *         日本語に限らず使えるよう、印は記号にしている。日時の書き方と省略時の補い方は deadline.js を参照
  *   - スレッドを作らない: "スレなし" / "スレッドなし" / "nothread" → thread: false
@@ -26,10 +27,11 @@
  * 例:
  *   "ボドゲ会 @3 60分"              → { title: "ボドゲ会", capacity: 3, endAt: 60分後 }
  *   "APEX ランク @2 1h\n21時〜"     → { title: "APEX ランク", capacity: 2, endAt: 1時間後, description: "21時〜" }
- *   "忘年会 12/24 @5 ~12/20 21:00"  → { title: "忘年会 12/24", capacity: 5, endAt: 12/20 21:00（日本時間） }
+ *   "忘年会 12/24 @5 ~12/20 21:00"  → { title: "忘年会 12/24", capacity: 5, endAt: 12/20 21:00（設定のタイムゾーン） }
  */
 
 import { parseDeadlineDateTime } from "./deadline.js";
+import { DEFAULT_TIMEZONE } from "../../aspects/timezone.js";
 
 export const RECRUIT_LIMITS = {
   titleMax:       100,
@@ -69,13 +71,14 @@ function checkDeadlineRange(endAt, now) {
  * （先頭の "~" / "until" は付いていてもよい）。
  * @param {string} text
  * @param {number} [now]
+ * @param {string} [timeZone] 時差が書かれていないときのタイムゾーン
  * @returns {{ ok: true, endAt: number } | { ok: false, error: string, vars?: object }}
  */
-export function parseDeadlineOption(text, now = Date.now()) {
+export function parseDeadlineOption(text, now = Date.now(), timeZone = DEFAULT_TIMEZONE) {
   let n = normalize(text ?? "").trim().replace(/\s+/g, " ");
   n = n.replace(/^(?:~|until )/, "").trim();
 
-  const result = parseDeadlineDateTime(n, now);
+  const result = parseDeadlineDateTime(n, now, timeZone);
   if (result.status !== "ok") {
     return { ok: false, error: "error_deadline_invalid", vars: { text: text.trim() } };
   }
@@ -85,10 +88,11 @@ export function parseDeadlineOption(text, now = Date.now()) {
 /**
  * @param {string} body "b!" を除いた後の本文（元の文字列、trim済み想定）
  * @param {number} [now] 基準時刻（UNIXミリ秒）
+ * @param {string} [timeZone] 締切日時に時差が書かれていないときのタイムゾーン
  * @returns {{ ok: true, title: string, description: string|null, capacity: number|null, endAt: number|null, thread: boolean }
  *         | { ok: false, error: string, vars?: object }}
  */
-export function parseRecruitPrefix(body, now = Date.now()) {
+export function parseRecruitPrefix(body, now = Date.now(), timeZone = DEFAULT_TIMEZONE) {
   const text = (body ?? "").trim();
   if (!text) return { ok: false, error: "prefix_usage" };
 
@@ -104,13 +108,14 @@ export function parseRecruitPrefix(body, now = Date.now()) {
   const titleTokens = [];
 
   // 締切日時の印（i 番目）の後ろを読む。attached は印に続けて書かれた部分（"~12/24" の "12/24"）
+  // 日付・時刻・時差の最大3語を、長い組み合わせから試す
   // 戻り値: { consumed: 読んだ後続トークン数, endAt } | { error } | null（日時の形ではない → タイトル扱い）
   const readAfterMark = (i, attached, rawAttached) => {
-    for (const k of attached ? [1, 0] : [2, 1]) {
+    for (const k of attached ? [2, 1, 0] : [3, 2, 1]) {
       if (i + k >= tokens.length) continue;
       const normParts = [...(attached ? [attached] : []), ...norms.slice(i + 1, i + 1 + k)];
       const rawParts  = [...(attached ? [rawAttached] : []), ...tokens.slice(i + 1, i + 1 + k)];
-      const result = parseDeadlineDateTime(normParts.join(" "), now);
+      const result = parseDeadlineDateTime(normParts.join(" "), now, timeZone);
       if (result.status === "none") continue;
       if (result.status === "invalid") {
         return { error: { ok: false, error: "error_deadline_invalid", vars: { text: rawParts.join(" ") } } };

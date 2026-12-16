@@ -34,6 +34,14 @@ async function canModerateApplication(client, app, interaction) {
 export default {
   name: "interactionCreate",
   async execute(interaction, client) {
+    // ---- オートコンプリート（/timezone の zone・/help の command）----
+    // 候補は3秒以内に返す必要があるため、言語の解決（DB問い合わせ）より前に処理する
+    if (interaction.isAutocomplete()) {
+      const command = client.commands.get(interaction.commandName);
+      if (!command?.autocomplete) return;
+      return command.autocomplete(interaction).catch(console.error);
+    }
+
     // 優先順位: ユーザー手動設定 → サーバー手動設定 → Discord locale → en
     const lang = await getLang(interaction);
 

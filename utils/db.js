@@ -121,6 +121,11 @@ export async function initDb() {
         user_id TEXT PRIMARY KEY,
         lang    TEXT NOT NULL
       )`,
+      // /timezone の設定（IANA 名か "UTC+09:00" の形）。未設定は日本時間
+      `CREATE TABLE IF NOT EXISTS user_timezone (
+        user_id  TEXT PRIMARY KEY,
+        timezone TEXT NOT NULL
+      )`,
       `CREATE TABLE IF NOT EXISTS poll_votes (
         id        INTEGER PRIMARY KEY AUTOINCREMENT,
         poll_id   INTEGER NOT NULL,
