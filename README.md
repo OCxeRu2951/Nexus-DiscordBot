@@ -86,12 +86,12 @@ b!<title> [@count] [deadline] [nothread]
 
 b!Board games @3 60m
 b!Raid @4 2h
-b!Year-end party @5 until 12/20 21:00
+b!Year-end party @5 ~12/20 21:00
 ```
 
 - `@count` (`@3`, `＠３`, `@3人`) sets the capacity. The deadline accepts `30m` / `30min` / `30分` / `2h` / `2時間`. `nothread` (`スレなし`) skips the thread. All are recognized only as separate words, in any position on the first line.
-- The deadline can also be a date and time: put `until` before it or `まで` after it (`until 12/20 21:00`, `until 21:00`, `12/20 21:00まで`, `12月20日21時まで`). Dates and times without `until` / `まで` stay in the title as the event time.
-- Dates and times are in JST and must be within 7 days. An omitted year or date means the next matching time (`until 21:00` is today, or tomorrow if 21:00 has passed); an omitted time means 23:59. The `deadline` option of `/recruit` takes the same formats without `until` (use either `duration` or `deadline`).
+- The deadline can also be a date and time: put `~` directly before it, or the word `until` (`~12/20 21:00`, `~21:00`, `~12/20`, `until 12/20 21:00`). Full-width `～` / `〜` also work. Dates and times without them stay in the title as the event time.
+- Dates and times are in JST and must be within 7 days. An omitted year or date means the next matching time (`~21:00` is today, or tomorrow if 21:00 has passed); an omitted time means 23:59. The `deadline` option of `/recruit` takes the same formats without `~` (use either `duration` or `deadline`).
 - The recruitment post is sent as a reply to the `b!` message. Role mentions in a `b!` message ping as usual (they come from the user) and are removed from the title.
 
 - Posts an embed with **Join** / **Leave** / **Close** buttons; the member list and count update in place.

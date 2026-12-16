@@ -166,7 +166,7 @@ export default {
     }
 
     // ---- b! 募集 ----
-    // 構文: b!<タイトル> [@人数] [30分|2時間|12/24 21:00まで] [スレなし]（2行目以降は詳細）
+    // 構文: b!<タイトル> [@人数] [30分|2時間|~12/24 21:00] [スレなし]（2行目以降は詳細）
     if (matched.prefix === "b!") {
       const parsed = parseRecruitPrefix(matched.body);
       if (!parsed.ok) {

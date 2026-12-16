@@ -121,7 +121,7 @@
       "notice_host": "Host: {host}",
       "notice_members": "Members: {members}",
       "notice_no_members": "No one joined.",
-      "prefix_usage": "Usage: `b!<title> [@count] [deadline] [nothread]`\nSet the deadline as a length like `30m` or `2h`, or as a date and time in JST like `until 12/24 21:00` or `until 21:00`. Add `nothread` to skip creating a thread. Lines after the first become the details.\nExample: `b!Board games @3 60m` / `b!Year-end party @5 until 12/20 21:00`",
+      "prefix_usage": "Usage: `b!<title> [@count] [deadline] [nothread]`\nSet the deadline as a length like `30m` or `2h`, or as a date and time in JST with `~` like `~12/24 21:00` or `~21:00` (`until 12/24 21:00` also works). Add `nothread` to skip creating a thread. Lines after the first become the details.\nExample: `b!Board games @3 60m` / `b!Year-end party @5 ~12/20 21:00`",
       "error_title_length": "The title must be {max} characters or fewer.",
       "error_description_length": "The details must be {max} characters or fewer.",
       "error_capacity_range": "The count must be between {min} and {max}.",
@@ -531,7 +531,7 @@
       "category_mod": "Moderation",
       "category_apply": "Application System",
       "category_prefix": "Prefix Commands",
-      "prefix_commands": "`a!<content>` apply / `r!<ID>` cancel an application / `d!<expression>` dice (e.g. `d!2d6`, `d!coc7 60`) / `b!<title> [@count] [deadline]` recruit (e.g. `b!Board games @3 60m`, `b!Year-end party @5 until 12/20 21:00`)\nFull-width and half-width input both work."
+      "prefix_commands": "`a!<content>` apply / `r!<ID>` cancel an application / `d!<expression>` dice (e.g. `d!2d6`, `d!coc7 60`) / `b!<title> [@count] [deadline]` recruit (e.g. `b!Board games @3 60m`, `b!Year-end party @5 ~12/20 21:00`)\nFull-width and half-width input both work."
     },
     "dice-prefix": {
       "description": "Manage d! prefix command permissions",
