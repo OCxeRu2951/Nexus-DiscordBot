@@ -85,6 +85,7 @@
         "title": "Recruitment title",
         "capacity": "Number of participants (1-50, unlimited if omitted)",
         "duration": "Minutes until the deadline (1-10080, none if omitted)",
+        "deadline": "Deadline date and time in JST, e.g. 12/24 21:00 (use instead of duration)",
         "description": "Details such as date, time and requirements",
         "mention": "Role to notify when posting",
         "thread": "Create a thread or forum post for this recruitment (default: on)"
@@ -120,11 +121,14 @@
       "notice_host": "Host: {host}",
       "notice_members": "Members: {members}",
       "notice_no_members": "No one joined.",
-      "prefix_usage": "Usage: `b!<title> [@count] [deadline] [nothread]`\nSet the deadline like `30m` or `2h`. Add `nothread` to skip creating a thread. Lines after the first become the details.\nExample: `b!Board games @3 60m`",
+      "prefix_usage": "Usage: `b!<title> [@count] [deadline] [nothread]`\nSet the deadline as a length like `30m` or `2h`, or as a date and time in JST like `until 12/24 21:00` or `until 21:00`. Add `nothread` to skip creating a thread. Lines after the first become the details.\nExample: `b!Board games @3 60m` / `b!Year-end party @5 until 12/20 21:00`",
       "error_title_length": "The title must be {max} characters or fewer.",
       "error_description_length": "The details must be {max} characters or fewer.",
       "error_capacity_range": "The count must be between {min} and {max}.",
       "error_duration_range": "The deadline must be between {min} and {max} minutes (up to 7 days).",
+      "error_deadline_invalid": "Could not read the deadline \"{text}\". Use a date and time in JST such as `12/24 21:00` or `2026/12/24 21:30`.",
+      "error_deadline_range": "The deadline must be in the future and within {days} days (JST).",
+      "error_deadline_both": "Specify either `duration` or `deadline`, not both.",
       "field_thread": "Thread",
       "field_forum": "Forum post",
       "thread_link": "Open thread",
@@ -527,7 +531,7 @@
       "category_mod": "Moderation",
       "category_apply": "Application System",
       "category_prefix": "Prefix Commands",
-      "prefix_commands": "`a!<content>` apply / `r!<ID>` cancel an application / `d!<expression>` dice (e.g. `d!2d6`, `d!coc7 60`) / `b!<title> [@count] [deadline]` recruit (e.g. `b!Board games @3 60m`)\nFull-width and half-width input both work."
+      "prefix_commands": "`a!<content>` apply / `r!<ID>` cancel an application / `d!<expression>` dice (e.g. `d!2d6`, `d!coc7 60`) / `b!<title> [@count] [deadline]` recruit (e.g. `b!Board games @3 60m`, `b!Year-end party @5 until 12/20 21:00`)\nFull-width and half-width input both work."
     },
     "dice-prefix": {
       "description": "Manage d! prefix command permissions",

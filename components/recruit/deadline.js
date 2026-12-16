@@ -1,0 +1,153 @@
+/**
+ * Recruit Deadline Date-Time Parser
+ * ------------------------------------------------------------
+ * 責務: 締切日時の文字列（日本時間）を UNIX ミリ秒へ変換するだけ。Discord/DBには依存しない。
+ *       範囲（未来か・最大日数以内か）の判定は呼び出し側（prefixSyntax.js）で行う。
+ *
+ * 受け付ける形（NFKC正規化・小文字化した後の文字列）:
+ *   日付: "2026/12/24" "2026-12-24" "12/24" "2026年12月24日" "12月24日" "24日"
+ *   時刻: "21:00" "21時" "21時30分" "21時半"
+ *   日付と時刻は空白1つで区切るか、「日」の直後に続けて書く（"12/24 21:00" / "12月24日21時"）。
+ *
+ * 省略時の補い方（いずれも「これから来る直近の日時」になるようにする）:
+ *   - 時刻を省略 → その日の 23:59
+ *   - 日付を省略 → 今日。その時刻を過ぎていれば明日
+ *   - 年を省略   → 今年。過ぎていれば（またはその年に無い日付なら）来年
+ *   - 年月を省略 → 今月。過ぎていれば（またはその月に無い日付なら）来月
+ *
+ * 日本時間（UTC+9、夏時間なし）で解釈する。Bot の他の日時表示も Asia/Tokyo に揃えている。
+ */
+
+const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const DAY_MS        = 24 * 60 * 60 * 1000;
+
+const DATE_PATTERNS = [
+  { re: /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/,      keys: ["year", "month", "day"] },
+  { re: /^(\d{4})-(\d{1,2})-(\d{1,2})$/,        keys: ["year", "month", "day"] },
+  { re: /^(\d{1,2})\/(\d{1,2})$/,               keys: ["month", "day"] },
+  { re: /^(\d{4})年(\d{1,2})月(\d{1,2})日$/,     keys: ["year", "month", "day"] },
+  { re: /^(\d{1,2})月(\d{1,2})日$/,              keys: ["month", "day"] },
+  { re: /^(\d{1,2})日$/,                         keys: ["day"] },
+];
+const TIME_COLON_RE = /^(\d{1,2}):(\d{2})$/;
+const TIME_JA_RE    = /^(\d{1,2})時(?:(\d{1,2})分|(半))?$/;
+// 「日」で終わる日付の直後に時刻が続く形（"12月24日21時" / "24日21:00"）
+const DATE_TIME_JOINED_RE = /^(.+日)(\d.*)$/;
+
+function matchDate(s) {
+  for (const { re, keys } of DATE_PATTERNS) {
+    const m = s.match(re);
+    if (!m) continue;
+    const fields = {};
+    keys.forEach((key, i) => { fields[key] = Number(m[i + 1]); });
+    return fields;
+  }
+  return null;
+}
+
+function matchTime(s) {
+  let m;
+  if ((m = s.match(TIME_COLON_RE))) return { hour: Number(m[1]), minute: Number(m[2]) };
+  if ((m = s.match(TIME_JA_RE))) {
+    return { hour: Number(m[1]), minute: m[3] ? 30 : m[2] ? Number(m[2]) : 0 };
+  }
+  return null;
+}
+
+/** 日付部分と時刻部分に分ける。日時の形でなければ null */
+function splitDateTime(s) {
+  const parts = s.split(" ");
+  if (parts.length === 2) {
+    const date = matchDate(parts[0]);
+    const time = matchTime(parts[1]);
+    return date && time ? { date, time } : null;
+  }
+  if (parts.length !== 1) return null;
+
+  const time = matchTime(s);
+  if (time) return { date: null, time };
+
+  const date = matchDate(s);
+  if (date) return { date, time: null };
+
+  const m = s.match(DATE_TIME_JOINED_RE);
+  if (m) {
+    const joinedDate = matchDate(m[1]);
+    const joinedTime = matchTime(m[2]);
+    if (joinedDate && joinedTime) return { date: joinedDate, time: joinedTime };
+  }
+  return null;
+}
+
+/** 日本時間の年月日 */
+function jstDate(ms) {
+  const d = new Date(ms + JST_OFFSET_MS);
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+}
+
+/** 日本時間の日時 → UNIXミリ秒。存在しない日付（2/30 など）は null */
+function jstToMs(year, month, day, hour, minute) {
+  const utc = Date.UTC(year, month - 1, day, hour, minute);
+  const back = new Date(utc);
+  if (
+    back.getUTCFullYear() !== year ||
+    back.getUTCMonth() !== month - 1 ||
+    back.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return utc - JST_OFFSET_MS;
+}
+
+/**
+ * @param {string} text NFKC正規化・小文字化済みの日時文字列
+ * @param {number} now  基準時刻（UNIXミリ秒）
+ * @returns {{ status: "none" } | { status: "invalid" } | { status: "ok", endAt: number }}
+ *   none    = 日時の形をしていない（呼び出し側でタイトルとして扱える）
+ *   invalid = 日時の形だが存在しない値（13月・25時・2/30 など）
+ *   ok      = 解釈できた。過去や遠すぎる日時のこともあるので範囲は呼び出し側で確認する
+ */
+export function parseDeadlineDateTime(text, now) {
+  const parsed = splitDateTime(text);
+  if (!parsed) return { status: "none" };
+
+  const { date, time } = parsed;
+  const { hour, minute } = time ?? { hour: 23, minute: 59 };
+  if (hour > 23 || minute > 59) return { status: "invalid" };
+
+  const today = jstDate(now);
+  let candidates;
+
+  if (date?.year != null) {
+    candidates = [[date.year, date.month, date.day]];
+  } else if (date?.month != null) {
+    candidates = [
+      [today.year,     date.month, date.day],
+      [today.year + 1, date.month, date.day],
+    ];
+  } else if (date?.day != null) {
+    const next = today.month === 12 ? [today.year + 1, 1] : [today.year, today.month + 1];
+    candidates = [
+      [today.year, today.month, date.day],
+      [...next, date.day],
+    ];
+  } else {
+    const tomorrow = jstDate(now + DAY_MS);
+    candidates = [
+      [today.year, today.month, today.day],
+      [tomorrow.year, tomorrow.month, tomorrow.day],
+    ];
+  }
+
+  let last = null;
+  for (const [y, mo, d] of candidates) {
+    const ms = jstToMs(y, mo, d, hour, minute);
+    if (ms == null) continue;
+    if (ms > now) return { status: "ok", endAt: ms };
+    last = ms;
+  }
+
+  // すべて過去（年を書いた過去の日時など）。範囲外として呼び出し側で弾く
+  if (last != null) return { status: "ok", endAt: last };
+  return { status: "invalid" };
+}

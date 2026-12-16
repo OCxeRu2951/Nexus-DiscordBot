@@ -2,7 +2,7 @@
 
 > Discord向けオールインワンユーティリティBot
 
-[![Version](https://img.shields.io/badge/version-v0.10.1-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
+[![Version](https://img.shields.io/badge/version-v0.10.2-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](../LICENSE)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865f2)](https://discord.js.org)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-green)](https://nodejs.org)
@@ -76,7 +76,7 @@ Nexusには2系統の独立したダイス機能と、成長中のTRPGルール�
 
 ### 募集
 
-`/recruit title:<タイトル> [capacity:<1〜50>] [duration:<分>] [description:<詳細>] [mention:<ロール>] [thread:<True|False>]`
+`/recruit title:<タイトル> [capacity:<1〜50>] [duration:<分> | deadline:<日時>] [description:<詳細>] [mention:<ロール>] [thread:<True|False>]`
 
 プレフィックス版:
 
@@ -86,9 +86,12 @@ b!<タイトル> [@人数] [締切] [スレなし]
 
 b!ボドゲ会 @3 60分
 b!APEX ランク @2 2時間
+b!忘年会 12/24 @5 12/20 21:00まで
 ```
 
 - `@人数`（`@3`、`＠３`、`@3人`）で定員、`30分`/`2時間`/`30m`/`2h`で締切、`スレなし`（`nothread`）でスレッドを作らない指定になります。いずれも1行目の独立した語として書いた場合のみ認識し、位置は自由です。
+- 締切は日時でも指定できます。日時の後に`まで`（`までに`）を付けるか、前に`until`を置きます（`12/20 21:00まで`、`12月20日21時30分まで`、`20日21時半まで`、`21時まで`、`until 12/20 21:00`）。`まで`の無い日付・時刻は開催日時としてタイトルに残ります。
+- 日時は日本時間で、今から7日以内に限ります。年や月日を省略すると直近の日時になり（`21時まで`は今日、過ぎていれば明日の21時）、時刻を省略するとその日の23:59になります。`/recruit`の`deadline`も同じ書き方で、`まで`は不要です（`duration`とはどちらか一方）。
 - 募集投稿は`b!`のメッセージへの返信として送られます。`b!`のメッセージに書いたロールメンションは通常どおり（本人の発言として）通知され、タイトルからは除外されます。
 
 - **参加**/**取消**/**締切**ボタン付きのEmbedを投稿し、参加者一覧と人数をその場で更新します。
@@ -178,6 +181,7 @@ DiscordBot-Nexus/
 │       ├── thread.js            # スレッド/フォーラム投稿の作成・参加者の追加
 │       ├── actions.js           # ダッシュボードからの依頼（締切・リスト更新）の実行
 │       ├── settings.js          # recruit_settings の読み書き
+│       ├── deadline.js          # 締切日時（日本時間）のパーサー
 │       └── prefixSyntax.js      # b! 構文パーサー + 共通の上限値
 ├── aspects/
 │   ├── normalization.js         # NFKC正規化 + 全角半角・大小文字を問わないPrefix判定

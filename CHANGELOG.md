@@ -6,6 +6,16 @@ All notable changes to Nexus Bot are documented in this file.
 
 ---
 
+## [v0.10.2] - 2026-12-16
+
+### Added
+- Recruitment deadlines can now be set as a date and time (JST)
+  - New `deadline` option for `/recruit` (e.g. `12/24 21:00`, `2026/12/24 21:30`, `21:00`). Use either `duration` or `deadline`
+  - In `b!`, put `until` before the date and time or `まで` after it (e.g. `b!Year-end party @5 until 12/20 21:00`, `b!APEX 21時まで`). Dates and times without them stay in the title as before
+  - An omitted year or date means the next matching time; an omitted time means 23:59. Deadlines are still limited to 7 days
+
+---
+
 ## [v0.10.1] - 2026-10-28
 
 ### Changed

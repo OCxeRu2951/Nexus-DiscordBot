@@ -2,7 +2,7 @@
 
 > An all-in-one utility Discord Bot
 
-[![Version](https://img.shields.io/badge/version-v0.10.1-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
+[![Version](https://img.shields.io/badge/version-v0.10.2-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865f2)](https://discord.js.org)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-green)](https://nodejs.org)
@@ -76,7 +76,7 @@ Nexus has two independent dice systems and a growing TRPG rule engine, all shari
 
 ### Recruitment
 
-`/recruit title:<title> [capacity:<1-50>] [duration:<minutes>] [description:<details>] [mention:<role>] [thread:<true|false>]`
+`/recruit title:<title> [capacity:<1-50>] [duration:<minutes> | deadline:<date and time>] [description:<details>] [mention:<role>] [thread:<true|false>]`
 
 Prefix form:
 
@@ -86,9 +86,12 @@ b!<title> [@count] [deadline] [nothread]
 
 b!Board games @3 60m
 b!Raid @4 2h
+b!Year-end party @5 until 12/20 21:00
 ```
 
 - `@count` (`@3`, `＠３`, `@3人`) sets the capacity. The deadline accepts `30m` / `30min` / `30分` / `2h` / `2時間`. `nothread` (`スレなし`) skips the thread. All are recognized only as separate words, in any position on the first line.
+- The deadline can also be a date and time: put `until` before it or `まで` after it (`until 12/20 21:00`, `until 21:00`, `12/20 21:00まで`, `12月20日21時まで`). Dates and times without `until` / `まで` stay in the title as the event time.
+- Dates and times are in JST and must be within 7 days. An omitted year or date means the next matching time (`until 21:00` is today, or tomorrow if 21:00 has passed); an omitted time means 23:59. The `deadline` option of `/recruit` takes the same formats without `until` (use either `duration` or `deadline`).
 - The recruitment post is sent as a reply to the `b!` message. Role mentions in a `b!` message ping as usual (they come from the user) and are removed from the title.
 
 - Posts an embed with **Join** / **Leave** / **Close** buttons; the member list and count update in place.
@@ -178,6 +181,7 @@ DiscordBot-Nexus/
 │       ├── thread.js            # thread / forum post creation, adding members
 │       ├── actions.js           # executes dashboard requests (close / refresh list)
 │       ├── settings.js          # recruit_settings read/write
+│       ├── deadline.js          # deadline date-time parser (JST)
 │       └── prefixSyntax.js      # b! syntax parser + shared limits
 ├── aspects/
 │   ├── normalization.js         # NFKC normalization + width/case-insensitive prefix matching

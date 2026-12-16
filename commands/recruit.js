@@ -6,7 +6,9 @@ import {
 } from "discord.js";
 import { t } from "../utils/i18n.js";
 import { publishRecruit, displayNameOf, visibilityChannelIdOf } from "../components/recruit/index.js";
-import { RECRUIT_LIMITS as L } from "../components/recruit/prefixSyntax.js";
+import { RECRUIT_LIMITS as L, parseDeadlineOption } from "../components/recruit/prefixSyntax.js";
+
+const DEADLINE_TEXT_MAX = 40;
 
 export default {
   data: new SlashCommandBuilder()
@@ -38,6 +40,13 @@ export default {
     )
     .addStringOption((opt) =>
       opt
+        .setName("deadline")
+        .setDescription("Deadline date and time in JST, e.g. 12/24 21:00 (use instead of duration)")
+        .setRequired(false)
+        .setMaxLength(DEADLINE_TEXT_MAX),
+    )
+    .addStringOption((opt) =>
+      opt
         .setName("description")
         .setDescription("Details such as date, time and requirements")
         .setRequired(false)
@@ -60,9 +69,31 @@ export default {
     const title       = interaction.options.getString("title").trim();
     const capacity    = interaction.options.getInteger("capacity");
     const duration    = interaction.options.getInteger("duration");
+    const deadlineText = interaction.options.getString("deadline")?.trim() || null;
     const description = interaction.options.getString("description")?.trim() || null;
     const role        = interaction.options.getRole("mention");
     const thread      = interaction.options.getBoolean("thread") ?? true;
+
+    // ---- 締切 ----
+    // duration（分）か deadline（日時、日本時間）のどちらか一方
+    if (duration && deadlineText) {
+      return interaction.reply({
+        content: t(lang, "commands.recruit.error_deadline_both"),
+        flags:   MessageFlags.Ephemeral,
+      });
+    }
+
+    let endAt = duration ? Date.now() + duration * 60 * 1000 : null;
+    if (deadlineText) {
+      const parsed = parseDeadlineOption(deadlineText);
+      if (!parsed.ok) {
+        return interaction.reply({
+          content: t(lang, `commands.recruit.${parsed.error}`, parsed.vars),
+          flags:   MessageFlags.Ephemeral,
+        });
+      }
+      endAt = parsed.endAt;
+    }
 
     // ---- メンション権限チェック ----
     // Botの権限を借りて、本人がメンションできないロールや @everyone を鳴らせないようにする
@@ -103,7 +134,7 @@ export default {
       title,
       description,
       capacity,
-      endAt:     duration ? Date.now() + duration * 60 * 1000 : null,
+      endAt,
       lang,
       createThread: thread,
     });
