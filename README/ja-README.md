@@ -2,7 +2,7 @@
 
 > Discord向けオールインワンユーティリティBot
 
-[![Version](https://img.shields.io/badge/version-v0.10.1-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
+[![Version](https://img.shields.io/badge/version-v0.10.2-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](../LICENSE)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865f2)](https://discord.js.org)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-green)](https://nodejs.org)
@@ -76,7 +76,7 @@ Nexusには2系統の独立したダイス機能と、成長中のTRPGルール�
 
 ### 募集
 
-`/recruit title:<タイトル> [capacity:<1〜50>] [duration:<分>] [description:<詳細>] [mention:<ロール>] [thread:<True|False>]`
+`/recruit title:<タイトル> [capacity:<1〜50>] [duration:<分> | deadline:<日時>] [description:<詳細>] [mention:<ロール>] [thread:<True|False>]`
 
 プレフィックス版:
 
@@ -86,9 +86,12 @@ b!<タイトル> [@人数] [締切] [スレなし]
 
 b!ボドゲ会 @3 60分
 b!APEX ランク @2 2時間
+b!忘年会 12/24 @5 ~12/20 21:00
 ```
 
 - `@人数`（`@3`、`＠３`、`@3人`）で定員、`30分`/`2時間`/`30m`/`2h`で締切、`スレなし`（`nothread`）でスレッドを作らない指定になります。いずれも1行目の独立した語として書いた場合のみ認識し、位置は自由です。
+- 締切は日時でも指定できます。日時の前に`~`（全角の`～`・`〜`も可）を空けずに付けるか、`until`を置きます（`~12/20 21:00`、`~12月20日21時30分`、`~20日21時半`、`~21時`、`until 12/20 21:00`）。`~`の無い日付・時刻や、`21時〜`のように後ろに付いた`〜`は開催日時としてタイトルに残ります。
+- 日時は`/timezone`で設定したタイムゾーン（未設定なら日本時間）で読みます。`~12/20 21:00 UTC+1`のように最後に時差（`UTC+1`・`GMT-5`・`UTC+5:30`・`+09:00`）を書くと、その時差で読みます。締切は今から7日以内に限ります。年や月日を省略すると直近の日時になり（`~21時`は今日、過ぎていれば明日の21時）、時刻を省略するとその日の23:59になります。`/recruit`の`deadline`も同じ書き方で、`~`は不要です（`duration`とはどちらか一方）。
 - 募集投稿は`b!`のメッセージへの返信として送られます。`b!`のメッセージに書いたロールメンションは通常どおり（本人の発言として）通知され、タイトルからは除外されます。
 
 - **参加**/**取消**/**締切**ボタン付きのEmbedを投稿し、参加者一覧と人数をその場で更新します。
@@ -129,6 +132,7 @@ b!APEX ランク @2 2時間
 | --- | --- |
 | `/language` | **個人用**のBot返答言語を設定（`Auto`/`日本語`/`English`） |
 | `/lang` | **サーバー全体**のデフォルト返答言語を設定（`サーバー管理`権限が必要） |
+| `/timezone [zone:<タイムゾーン>]` | 募集の締切日時を読む**個人用**のタイムゾーンを設定（`Europe/London`などの名前か`UTC+1`などの時差。候補は入力中に表示。`default`で日本時間に戻す。省略すると現在の設定を表示） |
 
 優先順位: **ユーザー手動設定 → サーバー手動設定 → Discordクライアントのlocale → 英語**。Slash CommandのUIローカライズ（Discord上に表示されるコマンド名・説明文）は`deploy-commands.js`側で別途処理されており、この返答言語ロジックとは独立しています。
 
@@ -153,6 +157,7 @@ DiscordBot-Nexus/
 │   ├── recruit.js               # /recruit — 募集投稿
 │   ├── recruit-config.js        # /recruit-config — 更新リスト・スレッド・閲覧ロールの設定
 │   ├── language.js / lang.js    # 個人/サーバーの言語設定
+│   ├── timezone.js              # /timezone — 個人のタイムゾーン設定
 │   └── ...（モデレーション・ユーティリティ・apply-config等）
 ├── components/
 │   ├── dice/
@@ -178,10 +183,12 @@ DiscordBot-Nexus/
 │       ├── thread.js            # スレッド/フォーラム投稿の作成・参加者の追加
 │       ├── actions.js           # ダッシュボードからの依頼（締切・リスト更新）の実行
 │       ├── settings.js          # recruit_settings の読み書き
+│       ├── deadline.js          # 締切日時（日本時間）のパーサー
 │       └── prefixSyntax.js      # b! 構文パーサー + 共通の上限値
 ├── aspects/
 │   ├── normalization.js         # NFKC正規化 + 全角半角・大小文字を問わないPrefix判定
-│   └── language.js              # utils/i18n.js の resolveLang の薄いラッパー
+│   ├── language.js              # utils/i18n.js の resolveLang の薄いラッパー
+│   └── timezone.js              # タイムゾーンの解釈と時差の計算（Intl、夏時間対応）
 ├── events/
 │   ├── ready.js
 │   ├── interactionCreate.js     # getLang(interaction)で言語解決し各コマンドへディスパッチ
@@ -193,7 +200,8 @@ DiscordBot-Nexus/
 │   ├── modLog.js
 │   ├── applyExport.js
 │   ├── guildCleanup.js          # 退出したサーバーの30日後削除キュー
-│   └── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
+│   ├── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
+│   └── timezone.js              # 個人のタイムゾーン設定の読み書き
 ├── data/
 │   └── jsons/lang/
 │       ├── ja.json
@@ -220,6 +228,7 @@ apply_settings           申請設定
 guild_settings            ギルド設定（保持期間等）
 hourly_messages          時報メッセージ
 guild_lang / user_lang    言語設定（サーバー/個人）
+user_timezone             個人のタイムゾーン設定（募集の締切日時用）
 guild_prefix_settings     サーバーごとのPrefixモード（all/selected/disabled）
 prefix_channel_settings   チャンネルごとのPrefix個別設定（allow/deny）
 recruits / recruit_members  募集と参加者

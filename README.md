@@ -2,7 +2,7 @@
 
 > An all-in-one utility Discord Bot
 
-[![Version](https://img.shields.io/badge/version-v0.10.1-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
+[![Version](https://img.shields.io/badge/version-v0.10.2-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865f2)](https://discord.js.org)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-green)](https://nodejs.org)
@@ -76,7 +76,7 @@ Nexus has two independent dice systems and a growing TRPG rule engine, all shari
 
 ### Recruitment
 
-`/recruit title:<title> [capacity:<1-50>] [duration:<minutes>] [description:<details>] [mention:<role>] [thread:<true|false>]`
+`/recruit title:<title> [capacity:<1-50>] [duration:<minutes> | deadline:<date and time>] [description:<details>] [mention:<role>] [thread:<true|false>]`
 
 Prefix form:
 
@@ -86,9 +86,12 @@ b!<title> [@count] [deadline] [nothread]
 
 b!Board games @3 60m
 b!Raid @4 2h
+b!Year-end party @5 ~12/20 21:00
 ```
 
 - `@count` (`@3`, `＠３`, `@3人`) sets the capacity. The deadline accepts `30m` / `30min` / `30分` / `2h` / `2時間`. `nothread` (`スレなし`) skips the thread. All are recognized only as separate words, in any position on the first line.
+- The deadline can also be a date and time: put `~` directly before it, or the word `until` (`~12/20 21:00`, `~21:00`, `~12/20`, `until 12/20 21:00`). Full-width `～` / `〜` also work. Dates and times without them stay in the title as the event time.
+- Dates and times are read in your `/timezone` (default JST). Add an offset at the end (`UTC+1`, `GMT-5`, `UTC+5:30`, `+09:00`) to use that offset instead, e.g. `~12/20 21:00 UTC+1`. Deadlines must be within 7 days. An omitted year or date means the next matching time (`~21:00` is today, or tomorrow if 21:00 has passed); an omitted time means 23:59. The `deadline` option of `/recruit` takes the same formats without `~` (use either `duration` or `deadline`).
 - The recruitment post is sent as a reply to the `b!` message. Role mentions in a `b!` message ping as usual (they come from the user) and are removed from the title.
 
 - Posts an embed with **Join** / **Leave** / **Close** buttons; the member list and count update in place.
@@ -129,6 +132,7 @@ Per-hour and per-day-of-week messages (text / embed / image / file) are configur
 | --- | --- |
 | `/language` | Set your **personal** Bot response language (`Auto` / `日本語` / `English`) |
 | `/lang` | Set the **server's default** Bot response language (requires `Manage Server`) |
+| `/timezone [zone:<time zone>]` | Set your **personal** time zone for recruitment deadlines (a name like `Europe/London` or an offset like `UTC+1`, suggested as you type; `default` resets to JST; omit to show the current one) |
 
 Resolution priority: **User manual setting → Server manual setting → Discord client locale → English**. Slash Command UI localization (names/descriptions shown in Discord) is handled separately via `deploy-commands.js` and is independent of this response-language logic.
 
@@ -153,6 +157,7 @@ DiscordBot-Nexus/
 │   ├── recruit.js               # /recruit — recruitment post
 │   ├── recruit-config.js        # /recruit-config — list / thread / viewer settings
 │   ├── language.js / lang.js    # personal / server language settings
+│   ├── timezone.js              # /timezone — personal time zone
 │   └── ... (moderation, utility, apply-config, etc.)
 ├── components/
 │   ├── dice/
@@ -178,10 +183,12 @@ DiscordBot-Nexus/
 │       ├── thread.js            # thread / forum post creation, adding members
 │       ├── actions.js           # executes dashboard requests (close / refresh list)
 │       ├── settings.js          # recruit_settings read/write
+│       ├── deadline.js          # deadline date-time parser (JST)
 │       └── prefixSyntax.js      # b! syntax parser + shared limits
 ├── aspects/
 │   ├── normalization.js         # NFKC normalization + width/case-insensitive prefix matching
-│   └── language.js              # thin wrapper around utils/i18n.js resolveLang
+│   ├── language.js              # thin wrapper around utils/i18n.js resolveLang
+│   └── timezone.js              # time zone parsing and offsets (Intl, DST-aware)
 ├── events/
 │   ├── ready.js
 │   ├── interactionCreate.js     # resolves lang via getLang(interaction), dispatches to commands
@@ -193,7 +200,8 @@ DiscordBot-Nexus/
 │   ├── modLog.js
 │   ├── applyExport.js
 │   ├── guildCleanup.js          # 30-day deletion queue for servers the bot has left
-│   └── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
+│   ├── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
+│   └── timezone.js              # personal time zone read/write
 ├── data/
 │   └── jsons/lang/
 │       ├── ja.json
@@ -220,6 +228,7 @@ apply_settings          Application system settings
 guild_settings           Guild settings (retention periods, etc.)
 hourly_messages         Hourly announcement messages
 guild_lang / user_lang   Language settings (server / personal)
+user_timezone            Personal time zone (for recruitment deadlines)
 guild_prefix_settings    Prefix mode per guild (all/selected/disabled)
 prefix_channel_settings  Per-channel prefix override (allow/deny)
 recruits / recruit_members  Recruitment posts and members
