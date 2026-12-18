@@ -151,14 +151,12 @@ b!忘年会 12/24 @5 ~12/20 21:00
 
 ```
 DiscordBot-Nexus/
-├── commands/                  # スラッシュコマンド定義（Adapter層）
-│   ├── dice.js                 # /dice — レガシー + TRPGモード
-│   ├── prefix.js                # /dice-prefix — d!のチャンネル権限設定
-│   ├── recruit.js               # /recruit — 募集投稿
-│   ├── recruit-config.js        # /recruit-config — 更新リスト・スレッド・閲覧ロールの設定
-│   ├── language.js / lang.js    # 個人/サーバーの言語設定
-│   ├── timezone.js              # /timezone — 個人のタイムゾーン設定
-│   └── ...（モデレーション・ユーティリティ・apply-config等）
+├── commands/                  # スラッシュコマンド定義（Adapter層）。1コマンド1ファイルで、種類別のフォルダに分ける
+│   ├── dice/                    # dice.js（/dice — レガシー + TRPGモード）、dice-prefix.js（/dice-prefix — d!のチャンネル権限設定）
+│   ├── recruit/                 # recruit.js（/recruit — 募集投稿）、recruit-config.js（/recruit-config — 更新リスト・スレッド・閲覧ロールの設定）
+│   ├── moderation/              # warn / warnings / clearwarn / kick / ban / unban / timeout / untimeout / slowmode / lock / role / clear / note / modhistory / setmod
+│   ├── settings/                # language / lang（個人/サーバーの言語）、timezone、apply-config、sethourly
+│   └── utility/                 # afk / timer / poll / help / serverinfo / userinfo
 ├── components/
 │   ├── dice/
 │   │   ├── parser.js            # 文字列 → terms[]（Dice Groupの解析のみ）
@@ -200,6 +198,7 @@ DiscordBot-Nexus/
 │   ├── applyExport.js
 │   ├── guildCleanup.js          # 退出したサーバーの30日後削除キュー
 │   ├── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
+│   ├── commandFiles.js          # commands/ 以下のコマンドファイル一覧（index.js と deploy-commands.js が使う）
 │   └── userTimezone.js          # 個人のタイムゾーン設定の読み書き（/timezone）
 ├── data/
 │   └── jsons/lang/

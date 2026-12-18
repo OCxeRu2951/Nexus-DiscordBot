@@ -1,6 +1,6 @@
 import { EmbedBuilder } from "discord.js";
 import { db } from "../utils/db.js";
-import { schedulePollEnd } from "../commands/poll.js";
+import { schedulePollEnd } from "../commands/utility/poll.js";
 import { restoreRecruits, purgeClosedRecruits } from "../components/recruit/index.js";
 import { refreshAllRecruitLists } from "../components/recruit/list.js";
 import { startRecruitActionWorker, purgeProcessedRecruitActions } from "../components/recruit/actions.js";

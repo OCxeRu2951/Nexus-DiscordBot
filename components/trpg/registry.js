@@ -8,7 +8,7 @@
  *   1. components/trpg/<system>.js を作成し perform<System>Check() を実装
  *   2. このファイルへ import して TRPG_SYSTEMS に1エントリ追加
  *   3. data/jsons/lang/{ja,en}.json へ trpg.<system>.* キーを追加
- *   4. commands/dice.js の trpg system choice に追加
+ *   4. commands/dice/dice.js の trpg system choice に追加
  * Dice Engine（components/dice/engine.js）自体は変更不要。
  */
 import { performCoc7Check } from "./coc7.js";

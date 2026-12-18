@@ -151,14 +151,12 @@ Resolution priority: **User manual setting → Server manual setting → Discord
 
 ```
 DiscordBot-Nexus/
-├── commands/                  # Slash command definitions (Adapters)
-│   ├── dice.js                 # /dice — legacy + TRPG mode
-│   ├── prefix.js                # /dice-prefix — d! channel permission config
-│   ├── recruit.js               # /recruit — recruitment post
-│   ├── recruit-config.js        # /recruit-config — list / thread / viewer settings
-│   ├── language.js / lang.js    # personal / server language settings
-│   ├── timezone.js              # /timezone — personal time zone
-│   └── ... (moderation, utility, apply-config, etc.)
+├── commands/                  # Slash command definitions (Adapters), one file per command, grouped by kind
+│   ├── dice/                    # dice.js (/dice — legacy + TRPG mode), dice-prefix.js (/dice-prefix — d! channel permission config)
+│   ├── recruit/                 # recruit.js (/recruit — recruitment post), recruit-config.js (/recruit-config — list / thread / viewer settings)
+│   ├── moderation/              # warn / warnings / clearwarn / kick / ban / unban / timeout / untimeout / slowmode / lock / role / clear / note / modhistory / setmod
+│   ├── settings/                # language / lang (personal / server language), timezone, apply-config, sethourly
+│   └── utility/                 # afk / timer / poll / help / serverinfo / userinfo
 ├── components/
 │   ├── dice/
 │   │   ├── parser.js            # string → terms[] (Dice Group parsing only)
@@ -200,6 +198,7 @@ DiscordBot-Nexus/
 │   ├── applyExport.js
 │   ├── guildCleanup.js          # 30-day deletion queue for servers the bot has left
 │   ├── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
+│   ├── commandFiles.js          # lists commands/**/*.js for index.js and deploy-commands.js
 │   └── userTimezone.js          # personal time zone read/write (/timezone)
 ├── data/
 │   └── jsons/lang/
