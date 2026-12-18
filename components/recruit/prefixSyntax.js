@@ -39,7 +39,7 @@ export const RECRUIT_LIMITS = {
   capacityMin:    1,
   capacityMax:    50,
   durationMin:    1,
-  durationMax:    10080, // 7日（締切日時もこの範囲内）
+  durationMax:    525600, // 365日（締切日時もこの範囲内）
 };
 
 const CAPACITY_RE = /^@(\d+)人?$/;

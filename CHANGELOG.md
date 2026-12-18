@@ -6,6 +6,13 @@ All notable changes to Nexus Bot are documented in this file.
 
 ---
 
+## [v0.10.3] - 2026-12-18
+
+### Changed
+- Recruitment deadlines can now be up to 365 days ahead (previously 7 days). This applies to `deadline` and `duration` of `/recruit` and to `b!` (`duration` accepts 1-525600 minutes)
+
+---
+
 ## [v0.10.2] - 2026-12-16
 
 ### Added
