@@ -7,7 +7,7 @@ import {
 import { t } from "../utils/i18n.js";
 import { publishRecruit, displayNameOf, visibilityChannelIdOf } from "../components/recruit/index.js";
 import { RECRUIT_LIMITS as L, parseDeadlineOption } from "../components/recruit/prefixSyntax.js";
-import { resolveUserTimezone } from "../utils/timezone.js";
+import { resolveUserTimezone } from "../utils/userTimezone.js";
 
 const DEADLINE_TEXT_MAX = 40;
 

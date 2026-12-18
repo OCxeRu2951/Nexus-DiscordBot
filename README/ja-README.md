@@ -187,7 +187,6 @@ DiscordBot-Nexus/
 │       └── prefixSyntax.js      # b! 構文パーサー + 共通の上限値
 ├── aspects/
 │   ├── normalization.js         # NFKC正規化 + 全角半角・大小文字を問わないPrefix判定
-│   ├── language.js              # utils/i18n.js の resolveLang の薄いラッパー
 │   └── timezone.js              # タイムゾーンの解釈と時差の計算（Intl、夏時間対応）
 ├── events/
 │   ├── ready.js
@@ -201,7 +200,7 @@ DiscordBot-Nexus/
 │   ├── applyExport.js
 │   ├── guildCleanup.js          # 退出したサーバーの30日後削除キュー
 │   ├── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
-│   └── timezone.js              # 個人のタイムゾーン設定の読み書き
+│   └── userTimezone.js          # 個人のタイムゾーン設定の読み書き（/timezone）
 ├── data/
 │   └── jsons/lang/
 │       ├── ja.json

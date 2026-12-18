@@ -6,7 +6,7 @@ import {
   offsetMinutesAt,
   formatOffset,
 } from "../aspects/timezone.js";
-import { getUserTimezone, setUserTimezone, clearUserTimezone } from "../utils/timezone.js";
+import { getUserTimezone, setUserTimezone, clearUserTimezone } from "../utils/userTimezone.js";
 
 // 既定に戻すときの値（オートコンプリートの先頭に出す）
 const RESET_VALUE = "default";

@@ -187,7 +187,6 @@ DiscordBot-Nexus/
 │       └── prefixSyntax.js      # b! syntax parser + shared limits
 ├── aspects/
 │   ├── normalization.js         # NFKC normalization + width/case-insensitive prefix matching
-│   ├── language.js              # thin wrapper around utils/i18n.js resolveLang
 │   └── timezone.js              # time zone parsing and offsets (Intl, DST-aware)
 ├── events/
 │   ├── ready.js
@@ -201,7 +200,7 @@ DiscordBot-Nexus/
 │   ├── applyExport.js
 │   ├── guildCleanup.js          # 30-day deletion queue for servers the bot has left
 │   ├── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
-│   └── timezone.js              # personal time zone read/write
+│   └── userTimezone.js          # personal time zone read/write (/timezone)
 ├── data/
 │   └── jsons/lang/
 │       ├── ja.json
