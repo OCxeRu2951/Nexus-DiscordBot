@@ -2,7 +2,7 @@
  * Recruit Component
  * ------------------------------------------------------------
  * 責務: 募集（/recruit）のDB操作・Embed/ボタン生成・締切処理・ボタンハンドラ。
- * Slashコマンド本体は commands/recruit.js、ボタンの振り分けは interactionCreate.js。
+ * Slashコマンド本体は commands/recruit/recruit.js、ボタンの振り分けは interactionCreate.js。
  *
  * 仕様:
  *   - 参加 / 取消 / 締切 の3ボタン

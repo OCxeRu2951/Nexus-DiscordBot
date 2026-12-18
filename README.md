@@ -2,7 +2,7 @@
 
 > An all-in-one utility Discord Bot
 
-[![Version](https://img.shields.io/badge/version-v0.10.3-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
+[![Version](https://img.shields.io/badge/version-v0.10.3-f07830)](https://github.com/OCxeRu2951/Nexus-DiscordBot/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865f2)](https://discord.js.org)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-green)](https://nodejs.org)
@@ -150,15 +150,13 @@ Resolution priority: **User manual setting → Server manual setting → Discord
 ## Project Structure
 
 ```
-DiscordBot-Nexus/
-├── commands/                  # Slash command definitions (Adapters)
-│   ├── dice.js                 # /dice — legacy + TRPG mode
-│   ├── prefix.js                # /dice-prefix — d! channel permission config
-│   ├── recruit.js               # /recruit — recruitment post
-│   ├── recruit-config.js        # /recruit-config — list / thread / viewer settings
-│   ├── language.js / lang.js    # personal / server language settings
-│   ├── timezone.js              # /timezone — personal time zone
-│   └── ... (moderation, utility, apply-config, etc.)
+Nexus-DiscordBot/
+├── commands/                  # Slash command definitions (Adapters), one file per command, grouped by kind
+│   ├── dice/                    # dice.js (/dice — legacy + TRPG mode), dice-prefix.js (/dice-prefix — d! channel permission config)
+│   ├── recruit/                 # recruit.js (/recruit — recruitment post), recruit-config.js (/recruit-config — list / thread / viewer settings)
+│   ├── moderation/              # warn / warnings / clearwarn / kick / ban / unban / timeout / untimeout / slowmode / lock / role / clear / note / modhistory / setmod
+│   ├── settings/                # language / lang (personal / server language), timezone, apply-config, sethourly
+│   └── utility/                 # afk / timer / poll / help / serverinfo / userinfo
 ├── components/
 │   ├── dice/
 │   │   ├── parser.js            # string → terms[] (Dice Group parsing only)
@@ -183,11 +181,10 @@ DiscordBot-Nexus/
 │       ├── thread.js            # thread / forum post creation, adding members
 │       ├── actions.js           # executes dashboard requests (close / refresh list)
 │       ├── settings.js          # recruit_settings read/write
-│       ├── deadline.js          # deadline date-time parser (JST)
+│       ├── deadline.js          # deadline date-time parser (personal time zone / inline UTC offset)
 │       └── prefixSyntax.js      # b! syntax parser + shared limits
 ├── aspects/
 │   ├── normalization.js         # NFKC normalization + width/case-insensitive prefix matching
-│   ├── language.js              # thin wrapper around utils/i18n.js resolveLang
 │   └── timezone.js              # time zone parsing and offsets (Intl, DST-aware)
 ├── events/
 │   ├── ready.js
@@ -200,8 +197,10 @@ DiscordBot-Nexus/
 │   ├── modLog.js
 │   ├── applyExport.js
 │   ├── guildCleanup.js          # 30-day deletion queue for servers the bot has left
+│   ├── hierarchy.js             # role hierarchy checks for moderation commands
 │   ├── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
-│   └── timezone.js              # personal time zone read/write
+│   ├── commandFiles.js          # lists commands/**/*.js for index.js and deploy-commands.js
+│   └── userTimezone.js          # personal time zone read/write (/timezone)
 ├── data/
 │   └── jsons/lang/
 │       ├── ja.json
@@ -251,8 +250,8 @@ When Nexus is removed from a server, that server's data is kept for 30 days and 
 ### Installation
 
 ```bash
-git clone https://github.com/OCxeRu2951/DiscordBot-Nexus.git
-cd DiscordBot-Nexus
+git clone https://github.com/OCxeRu2951/Nexus-DiscordBot.git
+cd Nexus-DiscordBot
 npm install
 ```
 

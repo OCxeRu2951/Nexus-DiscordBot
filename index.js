@@ -4,6 +4,7 @@ import { readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { initDb } from "./utils/db.js";
+import { listCommandFiles } from "./utils/commandFiles.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -23,13 +24,10 @@ const client = new Client({
 await initDb();
 console.log("Database initialized.");
 
-// コマンドをコレクションに登録
+// コマンドをコレクションに登録（commands/ は種類別のサブフォルダに分けてある）
 client.commands = new Collection();
-const commandFiles = readdirSync(join(__dirname, "commands")).filter((f) =>
-  f.endsWith(".js"),
-);
-for (const file of commandFiles) {
-  const { default: command } = await import(`./commands/${file}`);
+for (const url of listCommandFiles(join(__dirname, "commands"))) {
+  const { default: command } = await import(url);
   client.commands.set(command.data.name, command);
 }
 

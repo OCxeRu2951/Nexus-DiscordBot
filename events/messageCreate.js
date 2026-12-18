@@ -14,7 +14,7 @@ import { parsePrefixTrpgShorthand } from "../components/trpg/prefixSyntax.js";
 import { getTrpgFormatter, getTrpgColor } from "../components/trpg/formatter.js";
 import { publishRecruit, displayNameOf, visibilityChannelIdOf } from "../components/recruit/index.js";
 import { parseRecruitPrefix } from "../components/recruit/prefixSyntax.js";
-import { resolveUserTimezone } from "../utils/timezone.js";
+import { resolveUserTimezone } from "../utils/userTimezone.js";
 
 // a! = 申請 / r! = 申請取り消し / d! = ダイス / b! = 募集
 const PREFIXES = ["a!", "r!", "d!", "b!"];

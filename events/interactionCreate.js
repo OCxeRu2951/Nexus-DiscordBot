@@ -1,8 +1,8 @@
 import { db } from "../utils/db.js";
 import { getLang, resolveLang, t } from "../utils/i18n.js";
 import { EmbedBuilder, PermissionFlagsBits } from "discord.js";
-import { handleTimerStopSelect } from "../commands/timer.js";
-import { handlePollVote } from "../commands/poll.js";
+import { handleTimerStopSelect } from "../commands/utility/timer.js";
+import { handlePollVote } from "../commands/utility/poll.js";
 import { handleRecruitButton } from "../components/recruit/index.js";
 
 /**

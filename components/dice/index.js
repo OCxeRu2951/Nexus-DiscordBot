@@ -1,7 +1,7 @@
 /**
  * Dice Core Entry Point
  * ------------------------------------------------------------
- * Slash Adapter (commands/dice.js) と Prefix Adapter (messageCreate.js) が
+ * Slash Adapter (commands/dice/dice.js) と Prefix Adapter (messageCreate.js) が
  * 共通で呼び出す唯一のダイス処理経路。
  *
  *   Dice Request (expression, sets, lang)

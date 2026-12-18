@@ -1,8 +1,9 @@
 import "dotenv/config";
 import { REST, Routes } from "discord.js";
-import { readdirSync, readFileSync } from "fs";
+import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
+import { listCommandFiles } from "./utils/commandFiles.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -74,12 +75,10 @@ function localizeOptions(options, keyPrefix) {
 }
 
 const commands = [];
-const commandFiles = readdirSync(join(__dirname, "commands")).filter((f) =>
-  f.endsWith(".js"),
-);
 
-for (const file of commandFiles) {
-  const { default: command } = await import(`./commands/${file}`);
+// commands/ は種類別のサブフォルダに分けてある
+for (const url of listCommandFiles(join(__dirname, "commands"))) {
+  const { default: command } = await import(url);
   const json = command.data.toJSON();
   const commandName = json.name;
 
