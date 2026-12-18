@@ -43,6 +43,9 @@ const MESSAGE_MAX       = 2000;
 // recruitId → Timeout（締切タイマー）
 const closeTimers = new Map();
 
+// setTimeout に渡せる最大の待ち時間（2^31-1 ミリ秒、約24.8日）
+const MAX_TIMEOUT_MS = 2 ** 31 - 1;
+
 // ---- 取得 ----
 
 export async function getRecruit(id) {
@@ -424,6 +427,16 @@ export function scheduleRecruitClose(client, row) {
   const remaining = Number(row.end_at) - Date.now();
   if (remaining <= 0) {
     closeRecruit(client, id, "deadline").catch(console.error);
+    return;
+  }
+
+  // setTimeout は約24.8日（2^31-1 ミリ秒）を超えると即座に発火するため、
+  // それより先の締切は上限まで待ってから残りを予約し直す
+  if (remaining > MAX_TIMEOUT_MS) {
+    closeTimers.set(
+      id,
+      setTimeout(() => scheduleRecruitClose(client, row), MAX_TIMEOUT_MS),
+    );
     return;
   }
 

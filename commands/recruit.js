@@ -34,7 +34,7 @@ export default {
     .addIntegerOption((opt) =>
       opt
         .setName("duration")
-        .setDescription("Minutes until the deadline (1-10080, none if omitted)")
+        .setDescription("Minutes until the deadline (1-525600, none if omitted)")
         .setRequired(false)
         .setMinValue(L.durationMin)
         .setMaxValue(L.durationMax),

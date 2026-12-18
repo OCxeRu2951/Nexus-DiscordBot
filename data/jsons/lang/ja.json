@@ -84,7 +84,7 @@
       "options": {
         "title": "募集タイトル",
         "capacity": "募集人数（1〜50、省略時は上限なし）",
-        "duration": "締切までの時間（分、1〜10080、省略時は締切なし）",
+        "duration": "締切までの時間（分、1〜525600、省略時は締切なし）",
         "deadline": "締切日時（例: 12/24 21:00。/timezone の設定か日本時間で読む。UTC+1 のように時差も可）",
         "description": "日時・条件などの詳細",
         "mention": "募集開始時に通知するロール",
@@ -125,7 +125,7 @@
       "error_title_length": "タイトルは{max}文字以内にしてください。",
       "error_description_length": "詳細は{max}文字以内にしてください。",
       "error_capacity_range": "人数は{min}〜{max}人で指定してください。",
-      "error_duration_range": "締切は{min}〜{max}分（最大7日）の範囲で指定してください。",
+      "error_duration_range": "締切は{min}〜{max}分（最大365日）の範囲で指定してください。",
       "error_deadline_invalid": "締切日時「{text}」を読み取れませんでした。`12/24 21:00` `12月24日21時30分` `21時` のような形で指定してください（時差は `12/24 21:00 UTC+1` のように付けられます）。",
       "error_deadline_range": "締切日時は今より後、{days}日以内で指定してください。",
       "error_deadline_both": "`duration` と `deadline` はどちらか一方だけ指定してください。",

@@ -2,7 +2,7 @@
 
 > An all-in-one utility Discord Bot
 
-[![Version](https://img.shields.io/badge/version-v0.10.2-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
+[![Version](https://img.shields.io/badge/version-v0.10.3-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865f2)](https://discord.js.org)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-green)](https://nodejs.org)
@@ -91,7 +91,7 @@ b!Year-end party @5 ~12/20 21:00
 
 - `@count` (`@3`, `＠３`, `@3人`) sets the capacity. The deadline accepts `30m` / `30min` / `30分` / `2h` / `2時間`. `nothread` (`スレなし`) skips the thread. All are recognized only as separate words, in any position on the first line.
 - The deadline can also be a date and time: put `~` directly before it, or the word `until` (`~12/20 21:00`, `~21:00`, `~12/20`, `until 12/20 21:00`). Full-width `～` / `〜` also work. Dates and times without them stay in the title as the event time.
-- Dates and times are read in your `/timezone` (default JST). Add an offset at the end (`UTC+1`, `GMT-5`, `UTC+5:30`, `+09:00`) to use that offset instead, e.g. `~12/20 21:00 UTC+1`. Deadlines must be within 7 days. An omitted year or date means the next matching time (`~21:00` is today, or tomorrow if 21:00 has passed); an omitted time means 23:59. The `deadline` option of `/recruit` takes the same formats without `~` (use either `duration` or `deadline`).
+- Dates and times are read in your `/timezone` (default JST). Add an offset at the end (`UTC+1`, `GMT-5`, `UTC+5:30`, `+09:00`) to use that offset instead, e.g. `~12/20 21:00 UTC+1`. Deadlines must be within 365 days. An omitted year or date means the next matching time (`~21:00` is today, or tomorrow if 21:00 has passed); an omitted time means 23:59. The `deadline` option of `/recruit` takes the same formats without `~` (use either `duration` or `deadline`).
 - The recruitment post is sent as a reply to the `b!` message. Role mentions in a `b!` message ping as usual (they come from the user) and are removed from the title.
 
 - Posts an embed with **Join** / **Leave** / **Close** buttons; the member list and count update in place.
