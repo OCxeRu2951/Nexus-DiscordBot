@@ -2,7 +2,7 @@
 
 > Discord向けオールインワンユーティリティBot
 
-[![Version](https://img.shields.io/badge/version-v0.10.3-f07830)](https://github.com/OCxeRu2951/DiscordBot-Nexus/releases)
+[![Version](https://img.shields.io/badge/version-v0.10.3-f07830)](https://github.com/OCxeRu2951/Nexus-DiscordBot/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](../LICENSE)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865f2)](https://discord.js.org)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-green)](https://nodejs.org)
@@ -150,7 +150,7 @@ b!忘年会 12/24 @5 ~12/20 21:00
 ## プロジェクト構成
 
 ```
-DiscordBot-Nexus/
+Nexus-DiscordBot/
 ├── commands/                  # スラッシュコマンド定義（Adapter層）。1コマンド1ファイルで、種類別のフォルダに分ける
 │   ├── dice/                    # dice.js（/dice — レガシー + TRPGモード）、dice-prefix.js（/dice-prefix — d!のチャンネル権限設定）
 │   ├── recruit/                 # recruit.js（/recruit — 募集投稿）、recruit-config.js（/recruit-config — 更新リスト・スレッド・閲覧ロールの設定）
@@ -181,7 +181,7 @@ DiscordBot-Nexus/
 │       ├── thread.js            # スレッド/フォーラム投稿の作成・参加者の追加
 │       ├── actions.js           # ダッシュボードからの依頼（締切・リスト更新）の実行
 │       ├── settings.js          # recruit_settings の読み書き
-│       ├── deadline.js          # 締切日時（日本時間）のパーサー
+│       ├── deadline.js          # 締切日時のパーサー（個人のタイムゾーン・日時の後ろの時差に対応）
 │       └── prefixSyntax.js      # b! 構文パーサー + 共通の上限値
 ├── aspects/
 │   ├── normalization.js         # NFKC正規化 + 全角半角・大小文字を問わないPrefix判定
@@ -197,6 +197,7 @@ DiscordBot-Nexus/
 │   ├── modLog.js
 │   ├── applyExport.js
 │   ├── guildCleanup.js          # 退出したサーバーの30日後削除キュー
+│   ├── hierarchy.js             # モデレーション系コマンドの序列チェック
 │   ├── i18n.js                  # t() / resolveLang() / getUserLang() / getGuildLang()
 │   ├── commandFiles.js          # commands/ 以下のコマンドファイル一覧（index.js と deploy-commands.js が使う）
 │   └── userTimezone.js          # 個人のタイムゾーン設定の読み書き（/timezone）
@@ -249,8 +250,8 @@ Nexusがサーバーから削除されると、そのサーバーのデータは
 ### インストール
 
 ```bash
-git clone https://github.com/OCxeRu2951/DiscordBot-Nexus.git
-cd DiscordBot-Nexus
+git clone https://github.com/OCxeRu2951/Nexus-DiscordBot.git
+cd Nexus-DiscordBot
 npm install
 ```
 
