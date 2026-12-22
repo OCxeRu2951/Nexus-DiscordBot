@@ -3,6 +3,9 @@ FROM node:24-alpine
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
-COPY . .
+COPY --chown=node:node . .
+
+# root ではなく、イメージに用意されている一般ユーザー node で動かす
+USER node
 
 CMD ["node", "index.js"]

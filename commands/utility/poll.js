@@ -176,9 +176,9 @@ export async function handlePollVote(interaction, lang) {
     });
   }
 
-  // 投票を記録
+  // 投票を記録（同時に押されて同じ選択肢に2票入らないよう、重複は DB の一意索引で無視する）
   await db.execute({
-    sql:  `INSERT INTO poll_votes (poll_id, user_id, choice, voted_at) VALUES (?, ?, ?, ?)`,
+    sql:  `INSERT OR IGNORE INTO poll_votes (poll_id, user_id, choice, voted_at) VALUES (?, ?, ?, ?)`,
     args: [pollId, interaction.user.id, choiceIdx, Date.now()],
   });
 

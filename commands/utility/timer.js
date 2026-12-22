@@ -200,8 +200,8 @@ async function stopTimer(interaction, row, lang) {
     activeTimers.delete(Number(row.id));
   }
   await db.execute({
-    sql: `DELETE FROM reminders WHERE id = ?`,
-    args: [row.id],
+    sql: `DELETE FROM reminders WHERE id = ? AND user_id = ?`,
+    args: [row.id, interaction.user.id],
   });
   return interaction.reply(
     t(lang, "commands.timer.stopped", { label: row.label }),
@@ -213,9 +213,10 @@ async function stopTimer(interaction, row, lang) {
 export async function handleTimerStopSelect(interaction, lang) {
   const reminderId = Number(interaction.values[0]);
 
+  // 本人のタイマーだけを対象にする（ID だけで他人のタイマーを止められないように）
   const { rows } = await db.execute({
-    sql: `SELECT * FROM reminders WHERE id = ?`,
-    args: [reminderId],
+    sql: `SELECT * FROM reminders WHERE id = ? AND user_id = ?`,
+    args: [reminderId, interaction.user.id],
   });
 
   if (rows.length === 0) {
@@ -232,8 +233,8 @@ export async function handleTimerStopSelect(interaction, lang) {
   }
 
   await db.execute({
-    sql: `DELETE FROM reminders WHERE id = ?`,
-    args: [reminderId],
+    sql: `DELETE FROM reminders WHERE id = ? AND user_id = ?`,
+    args: [reminderId, interaction.user.id],
   });
 
   return interaction.update({

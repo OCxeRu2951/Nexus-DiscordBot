@@ -208,6 +208,17 @@ export async function initDb() {
   await addColumnIfMissing("recruits", "view_channel_id", "TEXT");
   // /afk set・list が参照する列（AFK を設定したサーバー。自動解除の時間もそのサーバーの設定に従う）
   await addColumnIfMissing("afk", "guild_id", "TEXT");
+
+  // ---- poll_votes の二重投票防止 ----
+  // 同じ人が同じ選択肢に2票入らないよう (poll_id, user_id, choice) を一意にする。
+  // 既に重複した行があると索引を作れないため、各組の最初の1行だけ残して重複を消してから作る
+  await db.batch(
+    [
+      `DELETE FROM poll_votes WHERE id NOT IN (SELECT MIN(id) FROM poll_votes GROUP BY poll_id, user_id, choice)`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS idx_poll_votes_unique ON poll_votes (poll_id, user_id, choice)`,
+    ],
+    "write",
+  );
 }
 
 async function addColumnIfMissing(table, column, type) {
