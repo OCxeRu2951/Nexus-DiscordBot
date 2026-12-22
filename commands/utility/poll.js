@@ -202,10 +202,10 @@ export default {
     .setDescription("Create a poll")
     .setContexts(InteractionContextType.Guild)
     .addStringOption((opt) =>
-      opt.setName("question").setDescription("Question").setRequired(true),
+      opt.setName("question").setDescription("Question").setRequired(true).setMaxLength(200),
     )
     .addStringOption((opt) =>
-      opt.setName("choices").setDescription("Choices separated by commas (min 2)").setRequired(true),
+      opt.setName("choices").setDescription("Choices separated by commas (min 2)").setRequired(true).setMaxLength(1000),
     )
     .addBooleanOption((opt) =>
       opt.setName("anonymous").setDescription("Anonymous voting").setRequired(false),

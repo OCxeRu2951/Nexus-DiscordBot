@@ -28,7 +28,7 @@ export default {
           { name: "1週間/1wk",   value: "604800" },
         ),
     )
-    .addStringOption((opt) => opt.setName("reason").setDescription("Reason").setRequired(false))
+    .addStringOption((opt) => opt.setName("reason").setDescription("Reason").setRequired(false).setMaxLength(512))
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   async execute(interaction, client, lang) {

@@ -18,7 +18,7 @@ export default {
       opt.setName("user").setDescription("Target user").setRequired(true),
     )
     .addStringOption((opt) =>
-      opt.setName("reason").setDescription("Reason").setRequired(true),
+      opt.setName("reason").setDescription("Reason").setRequired(true).setMaxLength(512),
     )
     .addIntegerOption((opt) =>
       opt

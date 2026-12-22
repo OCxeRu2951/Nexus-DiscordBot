@@ -58,7 +58,8 @@ export default {
       opt
         .setName("label")
         .setDescription("Timer label (start only)")
-        .setRequired(false),
+        .setRequired(false)
+        .setMaxLength(100),
     ),
 
   async execute(interaction, client, lang) {
