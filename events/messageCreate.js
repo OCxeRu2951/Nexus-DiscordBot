@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { db } from "../utils/db.js";
 import { resolveLang, t } from "../utils/i18n.js";
 import {
@@ -58,10 +59,13 @@ async function replyCooldown(message, lang, cooldown) {
     .catch(console.error);
 }
 
+const ID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
 function generateId() {
   const date    = new Date();
   const dateStr = date.toISOString().slice(0, 10).replace(/-/g, "");
-  const rand    = Math.random().toString(36).substring(2, 6).toUpperCase();
+  // 末尾4文字は暗号用の乱数で作る（Math.random は推測できるため）
+  const rand    = Array.from({ length: 4 }, () => ID_CHARS[randomInt(ID_CHARS.length)]).join("");
   return `APL-${dateStr}-${rand}`;
 }
 

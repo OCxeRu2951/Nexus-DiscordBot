@@ -10,7 +10,7 @@ export default {
     .addSubcommand((sub) =>
       sub.setName("add").setDescription("Add a note")
         .addUserOption((opt) => opt.setName("user").setDescription("Target user").setRequired(true))
-        .addStringOption((opt) => opt.setName("note").setDescription("Note content").setRequired(true)),
+        .addStringOption((opt) => opt.setName("note").setDescription("Note content").setRequired(true).setMaxLength(512)),
     )
     .addSubcommand((sub) =>
       sub.setName("list").setDescription("List notes")

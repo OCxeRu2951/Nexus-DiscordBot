@@ -9,7 +9,7 @@ export default {
     .setDescription("Kick a user")
     .setContexts(InteractionContextType.Guild)
     .addUserOption((opt) => opt.setName("user").setDescription("Target user").setRequired(true))
-    .addStringOption((opt) => opt.setName("reason").setDescription("Reason").setRequired(false))
+    .addStringOption((opt) => opt.setName("reason").setDescription("Reason").setRequired(false).setMaxLength(512))
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
 
   async execute(interaction, client, lang) {

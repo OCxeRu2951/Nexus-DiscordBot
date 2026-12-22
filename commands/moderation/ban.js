@@ -9,7 +9,7 @@ export default {
     .setDescription("Ban a user")
     .setContexts(InteractionContextType.Guild)
     .addUserOption((opt) => opt.setName("user").setDescription("Target user").setRequired(true))
-    .addStringOption((opt) => opt.setName("reason").setDescription("Reason").setRequired(false))
+    .addStringOption((opt) => opt.setName("reason").setDescription("Reason").setRequired(false).setMaxLength(512))
     .addIntegerOption((opt) => opt.setName("delete_days").setDescription("Delete message days (0-7)").setRequired(false).setMinValue(0).setMaxValue(7))
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 

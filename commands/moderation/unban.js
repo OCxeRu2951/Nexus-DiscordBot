@@ -8,7 +8,7 @@ export default {
     .setDescription("Unban a user")
     .setContexts(InteractionContextType.Guild)
     .addStringOption((opt) => opt.setName("user_id").setDescription("User ID").setRequired(true))
-    .addStringOption((opt) => opt.setName("reason").setDescription("Reason").setRequired(false))
+    .addStringOption((opt) => opt.setName("reason").setDescription("Reason").setRequired(false).setMaxLength(512))
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 
   async execute(interaction, client, lang) {

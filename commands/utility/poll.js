@@ -176,9 +176,9 @@ export async function handlePollVote(interaction, lang) {
     });
   }
 
-  // 投票を記録
+  // 投票を記録（同時に押されて同じ選択肢に2票入らないよう、重複は DB の一意索引で無視する）
   await db.execute({
-    sql:  `INSERT INTO poll_votes (poll_id, user_id, choice, voted_at) VALUES (?, ?, ?, ?)`,
+    sql:  `INSERT OR IGNORE INTO poll_votes (poll_id, user_id, choice, voted_at) VALUES (?, ?, ?, ?)`,
     args: [pollId, interaction.user.id, choiceIdx, Date.now()],
   });
 
@@ -202,10 +202,10 @@ export default {
     .setDescription("Create a poll")
     .setContexts(InteractionContextType.Guild)
     .addStringOption((opt) =>
-      opt.setName("question").setDescription("Question").setRequired(true),
+      opt.setName("question").setDescription("Question").setRequired(true).setMaxLength(200),
     )
     .addStringOption((opt) =>
-      opt.setName("choices").setDescription("Choices separated by commas (min 2)").setRequired(true),
+      opt.setName("choices").setDescription("Choices separated by commas (min 2)").setRequired(true).setMaxLength(1000),
     )
     .addBooleanOption((opt) =>
       opt.setName("anonymous").setDescription("Anonymous voting").setRequired(false),

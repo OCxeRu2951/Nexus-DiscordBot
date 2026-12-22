@@ -12,7 +12,7 @@ export default {
         .setName("set")
         .setDescription("Set AFK")
         .addStringOption((opt) =>
-          opt.setName("reason").setDescription("Reason").setRequired(false),
+          opt.setName("reason").setDescription("Reason").setRequired(false).setMaxLength(512),
         ),
     )
     .addSubcommand((sub) =>
